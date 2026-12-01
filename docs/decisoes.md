@@ -385,7 +385,7 @@ A recusa é uma negativa de negócio retornada pelo gateway, fazendo o pedido ir
 | `pagamentos`                               | Renomeada (antiga pagamentos_mock), remoção da constraint `UNIQUE` em `pedido_id`, inclusão dos status `FALHA`/`PENDENTE` e índice único parcial (máximo um `APROVADO` por pedido). | Decisão 6         |
 | `fidelidades` / `fidelidade_movimentacoes` | Criação de tabelas para controle de saldo de pontos e histórico de movimentação.                                                                                                    | Decisão 7         |
 | `consentimentos`                           | Criação de tabela dedicada ao controle de LGPD, termos e histórico de consentimento por usuário (removendo booleano direto).                                                        | Decisão 7         |
-| `auditoria`                                | Criação de tabela centralizada de logs para rastreabilidade síncrona transacional de operações sensíveis.                                                                           | Decisão 10        |
+| `auditoria`                                | Criação de tabela centralizada de logs com a inclusão da coluna `unidade_id` (FK anulável) para viabilizar o filtro restrito do gerente por unidade.                                | Decisão 10        |
 | *Chaves de Idempotência*                   | Nenhuma tabela criada (recurso documentado exclusivamente como Proposto para o MVP).                                                                                                | Decisão 11        |
 
 ---
