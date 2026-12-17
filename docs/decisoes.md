@@ -4,7 +4,7 @@
 
 **Aluno:** Thomaz de Aquino Collet e Silva - RU: 5107245 
 
-**Última atualização:** 30/11/2026
+**Última atualização:** 16/12/2026
 
 ---
 
@@ -387,6 +387,19 @@ A recusa é uma negativa de negócio retornada pelo gateway, fazendo o pedido ir
 | `consentimentos`                           | Criação de tabela dedicada ao controle de LGPD, termos e histórico de consentimento por usuário (removendo booleano direto).                                                        | Decisão 7         |
 | `auditoria`                                | Criação de tabela centralizada de logs com a inclusão da coluna `unidade_id` (FK anulável) para viabilizar o filtro restrito do gerente por unidade.                                | Decisão 10        |
 | *Chaves de Idempotência*                   | Nenhuma tabela criada (recurso documentado exclusivamente como Proposto para o MVP).                                                                                                | Decisão 11        |
+
+---
+
+### Pendências resolvidas (DER e dicionário de dados)
+
+- **P1 (`produtos.ativo`):** Resolvida — `produtos.ativo` (`BOOLEAN NOT NULL DEFAULT true`) controla a disponibilidade global do produto na rede (RF-05), separada de `estoque_unidades.ativo` (disponibilidade na filial).
+- **P2 (`auditoria.unidade_id`):** Resolvida — `auditoria.unidade_id` (`BIGINT NULL`, `FK` para `unidades.id`) permite filtrar os registros de auditoria por filial para o perfil `GERENTE` (Decisão 10).
+- **P4 (`formaPagamento` fora de `POST /pedidos`):** Resolvida — o método de pagamento pertence a `pagamentos.metodo` no fluxo de pagamento (`POST /pagamentos/processar`), não devendo ser exigido em `POST /pedidos` (Decisão 1).
+- **P5 (Fidelidade e consentimento LGPD):** Resolvida — o crédito de pontos exige consentimento LGPD ativo (RN-11/RN-12), e a revogação congela o saldo atual até eventual novo consentimento (Decisão 7).
+- **P6 (Valores de `tipo` em movimentações):** Resolvida — `movimentacoes_estoque.tipo` usa `ENTRADA`, `SAIDA`, `BAIXA_PEDIDO` e `DEVOLUCAO_PEDIDO`, e `fidelidade_movimentacoes.tipo` usa `CREDITO` e `DEBITO`.
+- **P7 (`pedidos.valor_total` líquido):** Resolvida — `pedidos.valor_total` representa o valor líquido final após descontos (`soma(quantidade * preco_unitario) - desconto`, RN-05).
+
+_Pendências em aberto (fase de contratos): **P3**, **P8** e **P9**._
 
 ---
 
