@@ -4,7 +4,7 @@
 
 **Aluno:** Thomaz de Aquino Collet e Silva - RU: 5107245 
 
-**Última atualização:** 16/12/2026
+**Última atualização:** 18/12/2026
 
 ---
 
@@ -24,7 +24,7 @@
 | 11   | Idempotency-Key                  | C     | ☑ decidido | Documentado como Proposto para manter o MVP acadêmico enxuto                                                   |
 | 12   | Repositórios                     | D     | ☑ decidido | Interfaces do Spring Data JPA injetadas diretamente no domínio como concessão arquitetural pragmática          |
 | 13   | Entidades JPA                    | D     | ☑ decidido | Anotações JPA aplicadas diretamente nas classes de domínio para evitar duplicação e mappers                    |
-| 14   | Idioma do código                 | D     | ☑ decidido | Classes/DTOs em inglês; banco, enums, contratos e commits em português (Conventional Commits)                  |
+| 14   | Idioma do código                 | D     | ☑ decidido | DTOs de borda (JSON) em português; domínio/entidades/exceções em inglês; banco e commits em português          |
 | 15   | JWT                              | D     | ☑ decidido | Stateless JWT (HS256) com expiração de 2 horas para todos os perfis e segredo via variável de ambiente         |
 | 7    | Fidelidade e consentimento       | E     | ☑ decidido | Acúmulo de pontos na entrega (`ENTREGUE`) com consentimento obrigatório e congelamento de saldo em revogação   |
 
@@ -317,17 +317,18 @@ A recusa é uma negativa de negócio retornada pelo gateway, fazendo o pedido ir
 ### Decisão 14 - Idioma do código
 
 **Decisão tomada (pacotes, classes, exceções, DTOs, banco e commits):** 
-- **Pacotes, classes, métodos, atributos, exceções e DTOs:** Em inglês (ex: `Order`, `Customer`, `InvalidStatusTransitionException`, `PagedResponseDTO`), mantendo a compatibilidade natural com o ecossistema Spring Boot e o diagrama de classes.
+- **Pacotes, classes, métodos, atributos, entidades e exceções:** Em inglês (ex: `Order`, `Customer`, `InvalidStatusTransitionException`, `PagedResponseDTO`), mantendo a compatibilidade natural com o ecossistema Spring Boot e o diagrama de classes.
+- **DTOs de request/response (borda HTTP):** Em português, espelhando os nomes do contrato JSON (ex.: `senha`, `quantidade`, `itens`), para que erros de validação e desserialização mantenham o mesmo caminho do payload.
 - **Tabelas e colunas do banco de dados:** Em português (`pedidos`, `cliente_id`), atendendo estritamente ao DER.
-- **Enums, campos JSON de request/response e códigos de erro:** Em português (`AGUARDANDO_PAGAMENTO`, `canalPedido`, `TRANSICAO_STATUS_INVALIDA`), cumprindo o contrato do roteiro acadêmico. O mapeamento entre os campos JSON em português e os atributos em inglês nas classes DTO/Entity é realizado explicitamente através da anotação `@JsonProperty`.
-- **Mapeamento DTO ↔ Entidade:** Conversão explícita realizada em camadas de serviço ou mappers dedicados, traduzindo os payloads da API em português para o domínio orientado em inglês.
+- **Enums, campos JSON de request/response e códigos de erro:** Em português (`AGUARDANDO_PAGAMENTO`, `canalPedido`, `TRANSICAO_STATUS_INVALIDA`), cumprindo o contrato do roteiro acadêmico.
+- **Mapeamento DTO ↔ Entidade:** Conversão explícita realizada em camadas de serviço ou mappers dedicados, fazendo a ponte entre os DTOs em português e o domínio em inglês.
 - **Commits e documentação:** Em português.
   
 **Convenção de commits (idioma e prefixos):** Utilizar o padrão *Conventional Commits* em português, com os prefixos padronizados (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`).
   
-**Justificativa:** Adotei o código, exceções e DTOs em inglês para seguir as convenções nativas do ecossistema Spring Boot e do diagrama de classes, enquanto o banco, os enums e os campos de contrato da API ficaram em português para atender rigorosamente ao roteiro acadêmico. A ponte entre os idiomas é feita explicitamente via ORM, mappers e anotações `@JsonProperty`.
+**Justificativa:** Adotei o núcleo de domínio, entidades e exceções em inglês para seguir as convenções do ecossistema Spring Boot, mas mantive os DTOs de borda alinhados aos nomes do JSON em português para evitar divergências em `details[].field` (inclusive em campos aninhados como `itens[0].quantidade`) sem depender de tradução frágil no handler de erros. Banco, enums e contratos seguem em português, com a ponte feita via ORM e mappers.
 
-**Impacto (padronização de classes, DTOs e mensagens de contrato):** Ajuste de nomenclaturas em todo o código-fonte (`InvalidStatusTransitionException`, `PagedResponseDTO`), alinhamento estrito dos payloads JSON com o roteiro e coerência total com o diagrama de classes da documentação.
+**Impacto (padronização de classes, DTOs e mensagens de contrato):** Ajuste de nomenclaturas nos DTOs de borda e mappers, consistência entre erros do Bean Validation e do Jackson no `GlobalExceptionHandler`, alinhamento estrito dos payloads JSON com o roteiro e coerência com a documentação.
 
 ---
 
