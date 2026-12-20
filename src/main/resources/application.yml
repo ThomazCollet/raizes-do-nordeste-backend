@@ -1,0 +1,77 @@
+# Configuração base. Segredos e dados de conexão vêm do ambiente (.env local ou variáveis do SO).
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: raizes-do-nordeste-api
+
+  # Lê o .env da pasta de execução (raiz do repositório). Se não existir, usa só o ambiente.
+  config:
+    import: optional:file:.env[.properties]
+
+  # Perfil padrão: dev (carrega o seed de demonstração e liga a simulação de pagamento).
+  # Para outro perfil, defina SPRING_PROFILES_ACTIVE (ex.: prod = sem seed e sem simulação).
+  profiles:
+    default: dev
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:raizes_nordeste}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: 5000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # O schema é responsabilidade do Flyway
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  jackson:
+    time-zone: UTC
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
+
+# Propriedades próprias da aplicação (classe @ConfigurationProperties(prefix = "app"))
+app:
+  jwt:
+    secret: ${JWT_SECRET} # Sem valor padrão: a aplicação não sobe sem o segredo (mínimo 32 caracteres, validar no código)
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:7200} # 2 horas (D15)
+  order:
+    payment-expiration-minutes: 30 # RN-14
+    expiration-check-interval-ms: 60000 # frequência do job de expiração
+  loyalty:
+    points-per-real: 1 # D7
+  payment:
+    simulation-enabled: false # RN-18: só liga nos perfis dev e test
+  pagination:
+    default-limit: 10 # D9
+    max-limit: 50

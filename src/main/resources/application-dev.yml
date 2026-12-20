@@ -1,0 +1,14 @@
+# Perfil de desenvolvimento (padrão): seed de demonstração e simulação de pagamento ligadas.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+  jpa:
+    show-sql: ${JPA_SHOW_SQL:false}
+
+app:
+  payment:
+    simulation-enabled: true # RN-18
+
+logging:
+  level:
+    br.com.raizesdonordeste: DEBUG

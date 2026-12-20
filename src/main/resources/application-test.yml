@@ -1,0 +1,14 @@
+# Perfil de testes: banco separado, sem seed de demonstração.
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME_TEST:raizes_nordeste_test}
+  flyway:
+    locations: classpath:db/migration
+
+app:
+  jwt:
+    secret: segredo-somente-para-testes-com-mais-de-32-caracteres # não é um segredo real
+  payment:
+    simulation-enabled: true # RN-18
+  order:
+    expiration-check-interval-ms: 3600000 # evita o job rodando no meio dos testes
