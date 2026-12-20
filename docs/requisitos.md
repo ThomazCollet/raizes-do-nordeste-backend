@@ -6,7 +6,7 @@
 
 **Thomaz de Aquino Collet e Silva - RU: 5107245**
 
-**Última atualização:** 30/11/2026
+**Última atualização:** 19/12/2026
 
 ---
 
@@ -16,7 +16,7 @@
 | :---------------------- | :-------------------------------------------------------------------------------------------------- |
 | Trilha                  | Back-End                                                                                            |
 | Fluxo crítico escolhido | **Fluxo A:** Pedido → Pagamento mock → Atualização de status                                        |
-| Stack                   | Java 17, Spring Boot 3, Spring Data JPA, Spring Security + JWT, PostgreSQL, Flyway, Swagger/OpenAPI |
+| Stack                   | Java 21, Spring Boot 4.2.1, Spring Data JPA, Spring Security + JWT, PostgreSQL, Flyway, Swagger/OpenAPI |
 | Arquitetura             | Em camadas: `api`, `application`, `domain`, `infrastructure`                                        |
 | Entrega                 | API executável + README + OpenAPI + coleção Postman + PDF único (ABNT)                              |
 

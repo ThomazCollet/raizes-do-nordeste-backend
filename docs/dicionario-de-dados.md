@@ -2,7 +2,7 @@
 
 **Local no repositório:** `docs/dicionario-de-dados.md`  
 **Aluno:** Thomaz de Aquino Collet e Silva - RU: 5107245  
-**Última atualização:** 16/12/2026
+**Última atualização:** 19/12/2026
 
 ---
 ## 1. Convenções Gerais e Relação com o DER
@@ -26,28 +26,28 @@ Este documento detalha o esquema físico do banco de dados relacional (PostgreSQ
 #### Tabela: `unidades`
 Armazena as lojas físicas e pontos de operação da rede.
 
-| Coluna | Tipo SQL | Nulo? | Chave | Padrão | Descrição e Regras |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | `NOT NULL` | `PK` | Auto | Identificador único da unidade. |
-| `nome` | `VARCHAR(100)` | `NOT NULL` | — | — | Nome comercial ou identificador da filial (ex.: "Recife - Boa Viagem"). |
-| `cidade` | `VARCHAR(100)` | `NOT NULL` | — | — | Município onde a unidade está localizada. |
-| `ativa` | `BOOLEAN` | `NOT NULL` | — | `true` | Indica se a unidade está operando e visível para novos pedidos. |
+| Coluna   | Tipo SQL       | Nulo?      | Chave | Padrão | Descrição e Regras                                                      |
+| :------- | :------------- | :--------- | :---- | :----- | :---------------------------------------------------------------------- |
+| `id`     | `BIGINT`       | `NOT NULL` | `PK`  | Auto   | Identificador único da unidade.                                         |
+| `nome`   | `VARCHAR(100)` | `NOT NULL` | —     | —      | Nome comercial ou identificador da filial (ex.: "Recife - Boa Viagem"). |
+| `cidade` | `VARCHAR(100)` | `NOT NULL` | —     | —      | Município onde a unidade está localizada.                               |
+| `ativa`  | `BOOLEAN`      | `NOT NULL` | —     | `true` | Indica se a unidade está operando e visível para novos pedidos.         |
 
 ---
 
 #### Tabela: `usuarios`
 Armazena clientes cadastrados, colaboradores operacionais das filiais, administradores da matriz e registros técnicos de sistema (cliente genérico e usuários de serviço de totem).
 
-| Coluna | Tipo SQL | Nulo? | Chave | Padrão | Descrição e Regras |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | `NOT NULL` | `PK` | Auto | Identificador único do usuário. |
-| `nome` | `VARCHAR(120)` | `NOT NULL` | — | — | Nome completo do titular ou identificação do usuário de serviço. |
-| `email` | `VARCHAR(160)` | `NOT NULL` | `UK` | — | Endereço de e-mail utilizado como login único no sistema. |
-| `senha` | `VARCHAR(100)` | `NOT NULL` | — | — | Hash criptográfico da senha gerado via BCrypt (RNF-01). Nunca exposto em respostas. |
-| `perfil` | `VARCHAR(20)` | `NOT NULL` | — | — | Papel de acesso RBAC (`CLIENTE`, `ATENDENTE`, `COZINHA`, `GERENTE`, `ADMIN`). |
-| `unidade_id` | `BIGINT` | `NULL` | `FK` | `NULL` | Referência para `unidades.id`. Obrigatório para `ATENDENTE`, `COZINHA` e `GERENTE`; nulo para `CLIENTE` e `ADMIN` (Decisão 5). |
-| `ativo` | `BOOLEAN` | `NOT NULL` | — | `true` | Indica se a conta está ativa para autenticação e operação. |
-| `criado_em` | `TIMESTAMP` | `NOT NULL` | — | `CURRENT_TIMESTAMP` | Data e hora (UTC) de criação do cadastro. *(Omitido no DER visual)*. |
+| Coluna       | Tipo SQL       | Nulo?      | Chave | Padrão              | Descrição e Regras                                                                                                             |
+| :----------- | :------------- | :--------- | :---- | :------------------ | :----------------------------------------------------------------------------------------------------------------------------- |
+| `id`         | `BIGINT`       | `NOT NULL` | `PK`  | Auto                | Identificador único do usuário.                                                                                                |
+| `nome`       | `VARCHAR(120)` | `NOT NULL` | —     | —                   | Nome completo do titular ou identificação do usuário de serviço.                                                               |
+| `email`      | `VARCHAR(160)` | `NOT NULL` | `UK`  | —                   | Endereço de e-mail utilizado como login único no sistema.                                                                      |
+| `senha`      | `VARCHAR(100)` | `NOT NULL` | —     | —                   | Hash criptográfico da senha gerado via BCrypt (RNF-01). Nunca exposto em respostas.                                            |
+| `perfil`     | `VARCHAR(20)`  | `NOT NULL` | —     | —                   | Papel de acesso RBAC (`CLIENTE`, `ATENDENTE`, `COZINHA`, `GERENTE`, `ADMIN`).                                                  |
+| `unidade_id` | `BIGINT`       | `NULL`     | `FK`  | `NULL`              | Referência para `unidades.id`. Obrigatório para `ATENDENTE`, `COZINHA` e `GERENTE`; nulo para `CLIENTE` e `ADMIN` (Decisão 5). |
+| `ativo`      | `BOOLEAN`      | `NOT NULL` | —     | `true`              | Indica se a conta está ativa para autenticação e operação.                                                                     |
+| `criado_em`  | `TIMESTAMP`    | `NOT NULL` | —     | `CURRENT_TIMESTAMP` | Data e hora (UTC) de criação do cadastro. *(Omitido no DER visual)*.                                                           |
 
 ---
 
@@ -56,43 +56,43 @@ Armazena clientes cadastrados, colaboradores operacionais das filiais, administr
 #### Tabela: `produtos`
 Catálogo central de itens comercializados pela rede, incluindo sinalização de itens sazonais e descontos promocionais.
 
-| Coluna | Tipo SQL | Nulo? | Chave | Padrão | Descrição e Regras |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | `NOT NULL` | `PK` | Auto | Identificador único do produto. |
-| `nome` | `VARCHAR(120)` | `NOT NULL` | — | — | Nome do prato, bebida ou combo no cardápio. |
-| `descricao` | `TEXT` | `NULL` | — | `NULL` | Descrição detalhada dos ingredientes e apresentação. *(Omitido no DER visual)*. |
-| `preco_base` | `DECIMAL(10,2)` | `NOT NULL` | — | — | Preço unitário padrão em BRL (`>= 0`). |
-| `sazonal` | `BOOLEAN` | `NOT NULL` | — | `false` | Indica se o item pertence a campanhas sazonais (ex.: período junino). |
-| `percentual_desconto_sazonal` | `DECIMAL(5,2)` | `NULL` | — | `NULL` | Percentual de desconto promocional aplicado sobre o `preco_base` (entre `0.00` e `100.00`). |
-| `ativo` | `BOOLEAN` | `NOT NULL` | — | `true` | Controle global de disponibilidade do produto na rede (RF-05). |
+| Coluna                        | Tipo SQL        | Nulo?      | Chave | Padrão  | Descrição e Regras                                                                          |
+| :---------------------------- | :-------------- | :--------- | :---- | :------ | :------------------------------------------------------------------------------------------ |
+| `id`                          | `BIGINT`        | `NOT NULL` | `PK`  | Auto    | Identificador único do produto.                                                             |
+| `nome`                        | `VARCHAR(120)`  | `NOT NULL` | —     | —       | Nome do prato, bebida ou combo no cardápio.                                                 |
+| `descricao`                   | `TEXT`          | `NULL`     | —     | `NULL`  | Descrição detalhada dos ingredientes e apresentação. *(Omitido no DER visual)*.             |
+| `preco_base`                  | `DECIMAL(10,2)` | `NOT NULL` | —     | —       | Preço unitário padrão em BRL (`>= 0`).                                                      |
+| `sazonal`                     | `BOOLEAN`       | `NOT NULL` | —     | `false` | Indica se o item pertence a campanhas sazonais (ex.: período junino).                       |
+| `percentual_desconto_sazonal` | `DECIMAL(5,2)`  | `NULL`     | —     | `NULL`  | Percentual de desconto promocional aplicado sobre o `preco_base` (entre `0.00` e `100.00`). |
+| `ativo`                       | `BOOLEAN`       | `NOT NULL` | —     | `true`  | Controle global de disponibilidade do produto na rede (RF-05).                              |
 
 ---
 
 #### Tabela: `estoque_unidades`
 Tabela associativa que define o cardápio local e o saldo disponível de cada produto por filial.
 
-| Coluna | Tipo SQL | Nulo? | Chave | Padrão | Descrição e Regras |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | `NOT NULL` | `PK` | Auto | Identificador único do registro de estoque local. |
-| `unidade_id` | `BIGINT` | `NOT NULL` | `FK`, `UK` | — | Referência para `unidades.id`. Compõe chave única com `produto_id`. |
-| `produto_id` | `BIGINT` | `NOT NULL` | `FK`, `UK` | — | Referência para `produtos.id`. Compõe chave única com `unidade_id`. |
-| `quantidade_disponivel` | `INT` | `NOT NULL` | — | `0` | Saldo físico disponível para venda (`>= 0`). Atualizado via `UPDATE` atômico (Decisão 3). |
-| `ativo` | `BOOLEAN` | `NOT NULL` | — | `true` | Indica se o produto está ativo no cardápio específico desta unidade. |
+| Coluna                  | Tipo SQL  | Nulo?      | Chave      | Padrão | Descrição e Regras                                                                        |
+| :---------------------- | :-------- | :--------- | :--------- | :----- | :---------------------------------------------------------------------------------------- |
+| `id`                    | `BIGINT`  | `NOT NULL` | `PK`       | Auto   | Identificador único do registro de estoque local.                                         |
+| `unidade_id`            | `BIGINT`  | `NOT NULL` | `FK`, `UK` | —      | Referência para `unidades.id`. Compõe chave única com `produto_id`.                       |
+| `produto_id`            | `BIGINT`  | `NOT NULL` | `FK`, `UK` | —      | Referência para `produtos.id`. Compõe chave única com `unidade_id`.                       |
+| `quantidade_disponivel` | `INT`     | `NOT NULL` | —          | `0`    | Saldo físico disponível para venda (`>= 0`). Atualizado via `UPDATE` atômico (Decisão 3). |
+| `ativo`                 | `BOOLEAN` | `NOT NULL` | —          | `true` | Indica se o produto está ativo no cardápio específico desta unidade.                      |
 
 ---
 
 #### Tabela: `movimentacoes_estoque`
 Histórico imutável de todas as entradas, saídas manuais, baixas por venda e estornos de saldo por cancelamento ou expiração.
 
-| Coluna | Tipo SQL | Nulo? | Chave | Padrão | Descrição e Regras |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | `NOT NULL` | `PK` | Auto | Identificador único da movimentação. |
-| `estoque_unidade_id` | `BIGINT` | `NOT NULL` | `FK` | — | Referência para `estoque_unidades.id` afetado. |
-| `tipo` | `VARCHAR(30)` | `NOT NULL` | — | — | Natureza da operação (`ENTRADA`, `SAIDA`, `BAIXA_PEDIDO`, `DEVOLUCAO_PEDIDO`). |
-| `quantidade` | `INT` | `NOT NULL` | — | — | Quantidade absoluta movimentada (`> 0`). |
-| `pedido_id` | `BIGINT` | `NULL` | `FK` | `NULL` | Referência para `pedidos.id`, preenchida quando a movimentação decorre de venda, recusa ou cancelamento. |
-| `usuario_id` | `BIGINT` | `NULL` | `FK` | `NULL` | Referência para `usuarios.id` responsável pela ação. Nulo quando executado por rotina automática do sistema (expiração). |
-| `criado_em` | `TIMESTAMP` | `NOT NULL` | — | `CURRENT_TIMESTAMP` | Data e hora (UTC) do registro da movimentação. *(Omitido no DER visual)*. |
+| Coluna               | Tipo SQL      | Nulo?      | Chave | Padrão              | Descrição e Regras                                                                                                       |
+| :------------------- | :------------ | :--------- | :---- | :------------------ | :----------------------------------------------------------------------------------------------------------------------- |
+| `id`                 | `BIGINT`      | `NOT NULL` | `PK`  | Auto                | Identificador único da movimentação.                                                                                     |
+| `estoque_unidade_id` | `BIGINT`      | `NOT NULL` | `FK`  | —                   | Referência para `estoque_unidades.id` afetado.                                                                           |
+| `tipo`               | `VARCHAR(30)` | `NOT NULL` | —     | —                   | Natureza da operação (`ENTRADA`, `SAIDA`, `BAIXA_PEDIDO`, `DEVOLUCAO_PEDIDO`).                                           |
+| `quantidade`         | `INT`         | `NOT NULL` | —     | —                   | Quantidade absoluta movimentada (`> 0`).                                                                                 |
+| `pedido_id`          | `BIGINT`      | `NULL`     | `FK`  | `NULL`              | Referência para `pedidos.id`, preenchida quando a movimentação decorre de venda, recusa ou cancelamento.                 |
+| `usuario_id`         | `BIGINT`      | `NULL`     | `FK`  | `NULL`              | Referência para `usuarios.id` responsável pela ação. Nulo quando executado por rotina automática do sistema (expiração). |
+| `criado_em`          | `TIMESTAMP`   | `NOT NULL` | —     | `CURRENT_TIMESTAMP` | Data e hora (UTC) do registro da movimentação. *(Omitido no DER visual)*.                                                |
 
 ---
 
@@ -101,46 +101,47 @@ Histórico imutável de todas as entradas, saídas manuais, baixas por venda e e
 #### Tabela: `pedidos`
 Entidade central do fluxo crítico, consolidando a origem multicanal, o ciclo de vida operacional e os valores financeiros da compra.
 
-| Coluna | Tipo SQL | Nulo? | Chave | Padrão | Descrição e Regras |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | `NOT NULL` | `PK` | Auto | Identificador único do pedido. |
-| `cliente_id` | `BIGINT` | `NOT NULL` | `FK` | — | Referência para `usuarios.id`. Aponta para o cliente genérico de sistema em pedidos anônimos de totem/balcão (Decisão 4). |
-| `unidade_id` | `BIGINT` | `NOT NULL` | `FK` | — | Referência para `unidades.id` onde o pedido será preparado e retirado (RN-02). |
-| `canal_pedido` | `VARCHAR(10)` | `NOT NULL` | — | — | Canal de origem do pedido (`APP`, `TOTEM`, `BALCAO`, `PICKUP`, `WEB`). |
-| `status` | `VARCHAR(25)` | `NOT NULL` | — | `'AGUARDANDO_PAGAMENTO'` | Estado atual na máquina de estados (`AGUARDANDO_PAGAMENTO`, `PAGO`, `COZINHA`, `PRONTO`, `ENTREGUE`, `CANCELADO`, `PAGAMENTO_RECUSADO`). |
-| `valor_total` | `DECIMAL(10,2)` | `NOT NULL` | — | — | Valor líquido final a pagar: `soma(quantidade * preco_unitario) - desconto` (RN-05). |
-| `desconto` | `DECIMAL(10,2)` | `NOT NULL` | — | `0.00` | Valor monetário total abatido por descontos sazonais aplicados aos itens (`>= 0`). |
-| `expira_em` | `TIMESTAMP` | `NULL` | — | `NULL` | Limite temporal (UTC) para pagamento (`criado_em + 30 minutos`). Após esse prazo, a rotina agendada cancela o pedido e devolve o estoque (RN-14). |
-| `criado_em` | `TIMESTAMP` | `NOT NULL` | — | `CURRENT_TIMESTAMP` | Data e hora (UTC) de criação do pedido. *(Omitido no DER visual)*. |
-| `atualizado_em` | `TIMESTAMP` | `NOT NULL` | — | `CURRENT_TIMESTAMP` | Data e hora (UTC) da última transição de status. *(Omitido no DER visual)*. |
+| Coluna          | Tipo SQL        | Nulo?      | Chave | Padrão                   | Descrição e Regras                                                                                                                                |
+| :-------------- | :-------------- | :--------- | :---- | :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`            | `BIGINT`        | `NOT NULL` | `PK`  | Auto                     | Identificador único do pedido.                                                                                                                    |
+| `cliente_id`    | `BIGINT`        | `NOT NULL` | `FK`  | —                        | Referência para `usuarios.id`. Aponta para o cliente genérico de sistema em pedidos anônimos de totem/balcão (Decisão 4).                         |
+| `unidade_id`    | `BIGINT`        | `NOT NULL` | `FK`  | —                        | Referência para `unidades.id` onde o pedido será preparado e retirado (RN-02).                                                                    |
+| `canal_pedido`  | `VARCHAR(10)`   | `NOT NULL` | —     | —                        | Canal de origem do pedido (`APP`, `TOTEM`, `BALCAO`, `PICKUP`, `WEB`).                                                                            |
+| `status`        | `VARCHAR(25)`   | `NOT NULL` | —     | `'AGUARDANDO_PAGAMENTO'` | Estado atual na máquina de estados (`AGUARDANDO_PAGAMENTO`, `PAGO`, `COZINHA`, `PRONTO`, `ENTREGUE`, `CANCELADO`, `PAGAMENTO_RECUSADO`).          |
+| `valor_total`   | `DECIMAL(10,2)` | `NOT NULL` | —     | —                        | Valor líquido final a pagar: `soma(quantidade * preco_unitario) - desconto` (RN-05).                                                              |
+| `desconto`      | `DECIMAL(10,2)` | `NOT NULL` | —     | `0.00`                   | Valor monetário total abatido por descontos sazonais aplicados aos itens (`>= 0`).                                                                |
+| `expira_em`     | `TIMESTAMP`     | `NULL`     | —     | `NULL`                   | Limite temporal (UTC) para pagamento (`criado_em + 30 minutos`). Após esse prazo, a rotina agendada cancela o pedido e devolve o estoque (RN-14). |
+| `criado_em`     | `TIMESTAMP`     | `NOT NULL` | —     | `CURRENT_TIMESTAMP`      | Data e hora (UTC) de criação do pedido. *(Omitido no DER visual)*.                                                                                |
+| `atualizado_em` | `TIMESTAMP`     | `NOT NULL` | —     | `CURRENT_TIMESTAMP`      | Data e hora (UTC) da última transição de status. *(Omitido no DER visual)*.                                                                       |
 
 ---
 
 #### Tabela: `itens_pedido`
 Composição dos produtos adquiridos em um pedido, preservando o preço praticado no momento da compra.
 
-| Coluna | Tipo SQL | Nulo? | Chave | Padrão | Descrição e Regras |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | `NOT NULL` | `PK` | Auto | Identificador único do item no pedido. |
-| `pedido_id` | `BIGINT` | `NOT NULL` | `FK` | — | Referência para `pedidos.id` (relação de composição `1..N`). |
-| `produto_id` | `BIGINT` | `NOT NULL` | `FK` | — | Referência para `produtos.id`. |
-| `quantidade` | `INT` | `NOT NULL` | — | — | Quantidade solicitada do produto (`> 0`). |
-| `preco_unitario` | `DECIMAL(10,2)` | `NOT NULL` | — | — | Preço unitário congelado no instante da criação do pedido, imune a alterações futuras no catálogo (RN-04). |
+| Coluna           | Tipo SQL        | Nulo?      | Chave | Padrão | Descrição e Regras                                                                                         |
+| :--------------- | :-------------- | :--------- | :---- | :----- | :--------------------------------------------------------------------------------------------------------- |
+| `id`             | `BIGINT`        | `NOT NULL` | `PK`  | Auto   | Identificador único do item no pedido.                                                                     |
+| `pedido_id`      | `BIGINT`        | `NOT NULL` | `FK`  | —      | Referência para `pedidos.id` (relação de composição `1..N`).                                               |
+| `produto_id`     | `BIGINT`        | `NOT NULL` | `FK`  | —      | Referência para `produtos.id`.                                                                             |
+| `quantidade`     | `INT`           | `NOT NULL` | —     | —      | Quantidade solicitada do produto (`> 0`).                                                                  |
+| `preco_unitario` | `DECIMAL(10,2)` | `NOT NULL` | —     | —      | Preço unitário congelado no instante da criação do pedido, imune a alterações futuras no catálogo (RN-04). |
 
 ---
 
 #### Tabela: `pagamentos`
 Registra cada tentativa de cobrança enviada ao gateway externo desacoplado, permitindo retentativas em caso de falha técnica (Decisão 6).
 
-| Coluna | Tipo SQL | Nulo? | Chave | Padrão | Descrição e Regras |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | `NOT NULL` | `PK` | Auto | Identificador único da tentativa de pagamento. |
-| `pedido_id` | `BIGINT` | `NOT NULL` | `FK` | — | Referência para `pedidos.id`. Sem `UNIQUE` simples para permitir múltiplas tentativas; protegido por índice único parcial para `APROVADO`. |
-| `metodo` | `VARCHAR(30)` | `NOT NULL` | — | — | Meio de pagamento informado na solicitação (ex.: `PIX`, `CARTAO_CREDITO`, `CARTAO_DEBITO`). |
-| `status_pagamento` | `VARCHAR(10)` | `NOT NULL` | — | `'PENDENTE'` | Resultado da tentativa (`PENDENTE`, `APROVADO`, `RECUSADO`, `FALHA`). |
-| `transacao_externa_id` | `VARCHAR(60)` | `NULL` | — | `NULL` | Identificador da transação retornado pelo gateway simulado. |
-| `payload_resposta` | `TEXT` | `NULL` | — | `NULL` | Retorno bruto (JSON/texto) enviado pelo gateway para rastreabilidade e diagnóstico (sem dados sensíveis de cartão). |
-| `processado_em` | `TIMESTAMP` | `NULL` | — | `NULL` | Data e hora (UTC) em que o gateway concluiu o processamento da tentativa. *(Omitido no DER visual)*. |
+| Coluna                 | Tipo SQL        | Nulo?      | Chave | Padrão       | Descrição e Regras                                                                                                                                                         |
+| :--------------------- | :-------------- | :--------- | :---- | :----------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                   | `BIGINT`        | `NOT NULL` | `PK`  | Auto         | Identificador único da tentativa de pagamento.                                                                                                                             |
+| `pedido_id`            | `BIGINT`        | `NOT NULL` | `FK`  | —            | Referência para `pedidos.id`. Sem `UNIQUE` simples para permitir múltiplas tentativas; protegido por índice único parcial `uq_pagamentos_pedido_aprovado` para `APROVADO`. |
+| `metodo`               | `VARCHAR(30)`   | `NOT NULL` | —     | —            | Meio de pagamento informado na solicitação (ex.: `PIX`, `CARTAO_CREDITO`, `CARTAO_DEBITO`).                                                                                |
+| `status_pagamento`     | `VARCHAR(10)`   | `NOT NULL` | —     | `'PENDENTE'` | Resultado da tentativa (`PENDENTE`, `APROVADO`, `RECUSADO`, `FALHA`), validado por `ck_pagamentos_status_pagamento`.                                                       |
+| `valor`                | `DECIMAL(10,2)` | `NOT NULL` | —     | —            | Valor cobrado na tentativa de pagamento em BRL (`>= 0`, validado por `ck_pagamentos_valor`).                                                                               |
+| `transacao_externa_id` | `VARCHAR(60)`   | `NULL`     | —     | `NULL`       | Identificador da transação retornado pelo gateway simulado.                                                                                                                |
+| `payload_resposta`     | `TEXT`          | `NULL`     | —     | `NULL`       | Retorno bruto (JSON/texto) enviado pelo gateway para rastreabilidade e diagnóstico (sem dados sensíveis de cartão).                                                        |
+| `processado_em`        | `TIMESTAMP`     | `NULL`     | —     | `NULL`       | Data e hora (UTC) em que o gateway concluiu o processamento da tentativa. *(Omitido no DER visual)*.                                                                       |
 
 ---
 
@@ -149,40 +150,40 @@ Registra cada tentativa de cobrança enviada ao gateway externo desacoplado, per
 #### Tabela: `fidelidades`
 Conta de pontuação vinculada exclusivamente a clientes cadastrados no programa de fidelidade.
 
-| Coluna | Tipo SQL | Nulo? | Chave | Padrão | Descrição e Regras |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | `NOT NULL` | `PK` | Auto | Identificador único da conta de fidelidade. |
-| `cliente_id` | `BIGINT` | `NOT NULL` | `FK`, `UK` | — | Referência única (`1:1`) para `usuarios.id`. |
-| `saldo_pontos` | `INT` | `NOT NULL` | — | `0` | Saldo acumulado de pontos (`>= 0`). Permanece congelado enquanto não houver consentimento vigente (RN-12). |
-| `atualizado_em` | `TIMESTAMP` | `NOT NULL` | — | `CURRENT_TIMESTAMP` | Data e hora (UTC) da última movimentação de saldo. *(Omitido no DER visual)*. |
+| Coluna          | Tipo SQL    | Nulo?      | Chave      | Padrão              | Descrição e Regras                                                                                         |
+| :-------------- | :---------- | :--------- | :--------- | :------------------ | :--------------------------------------------------------------------------------------------------------- |
+| `id`            | `BIGINT`    | `NOT NULL` | `PK`       | Auto                | Identificador único da conta de fidelidade.                                                                |
+| `cliente_id`    | `BIGINT`    | `NOT NULL` | `FK`, `UK` | —                   | Referência única (`1:1`) para `usuarios.id`.                                                               |
+| `saldo_pontos`  | `INT`       | `NOT NULL` | —          | `0`                 | Saldo acumulado de pontos (`>= 0`). Permanece congelado enquanto não houver consentimento vigente (RN-12). |
+| `atualizado_em` | `TIMESTAMP` | `NOT NULL` | —          | `CURRENT_TIMESTAMP` | Data e hora (UTC) da última movimentação de saldo. *(Omitido no DER visual)*.                              |
 
 ---
 
 #### Tabela: `fidelidade_movimentacoes`
 Extrato analítico de créditos (e futuros resgates) de pontos de fidelidade.
 
-| Coluna | Tipo SQL | Nulo? | Chave | Padrão | Descrição e Regras |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | `NOT NULL` | `PK` | Auto | Identificador único do lançamento de pontos. |
-| `fidelidade_id` | `BIGINT` | `NOT NULL` | `FK` | — | Referência para `fidelidades.id`. |
-| `pedido_id` | `BIGINT` | `NULL` | `FK` | `NULL` | Referência para `pedidos.id` que originou o crédito no momento da entrega (`ENTREGUE`). |
-| `tipo` | `VARCHAR(10)` | `NOT NULL` | — | — | Tipo da operação (`CREDITO` no MVP; `DEBITO` previsto para resgate futuro). |
-| `pontos` | `INT` | `NOT NULL` | — | — | Quantidade de pontos creditados ou debitados (`> 0`). |
-| `criado_em` | `TIMESTAMP` | `NOT NULL` | — | `CURRENT_TIMESTAMP` | Data e hora (UTC) do lançamento. *(Omitido no DER visual)*. |
+| Coluna          | Tipo SQL      | Nulo?      | Chave | Padrão              | Descrição e Regras                                                                      |
+| :-------------- | :------------ | :--------- | :---- | :------------------ | :-------------------------------------------------------------------------------------- |
+| `id`            | `BIGINT`      | `NOT NULL` | `PK`  | Auto                | Identificador único do lançamento de pontos.                                            |
+| `fidelidade_id` | `BIGINT`      | `NOT NULL` | `FK`  | —                   | Referência para `fidelidades.id`.                                                       |
+| `pedido_id`     | `BIGINT`      | `NULL`     | `FK`  | `NULL`              | Referência para `pedidos.id` que originou o crédito no momento da entrega (`ENTREGUE`). |
+| `tipo`          | `VARCHAR(10)` | `NOT NULL` | —     | —                   | Tipo da operação (`CREDITO` no MVP; `DEBITO` previsto para resgate futuro).             |
+| `pontos`        | `INT`         | `NOT NULL` | —     | —                   | Quantidade de pontos creditados ou debitados (`> 0`).                                   |
+| `criado_em`     | `TIMESTAMP`   | `NOT NULL` | —     | `CURRENT_TIMESTAMP` | Data e hora (UTC) do lançamento. *(Omitido no DER visual)*.                             |
 
 ---
 
 #### Tabela: `consentimentos`
 Registro histórico de concessões e revogações de consentimento LGPD para tratamento de dados no programa de fidelidade (Decisão 7).
 
-| Coluna | Tipo SQL | Nulo? | Chave | Padrão | Descrição e Regras |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | `NOT NULL` | `PK` | Auto | Identificador único do termo de consentimento. |
-| `usuario_id` | `BIGINT` | `NOT NULL` | `FK` | — | Referência para `usuarios.id` do titular dos dados. |
-| `versao_termo` | `VARCHAR(20)` | `NOT NULL` | — | — | Identificador da versão do termo aceito pelo titular (ex.: `"v1.0"`). |
-| `status_consentimento` | `VARCHAR(10)` | `NOT NULL` | — | `'ATIVO'` | Situação vigente deste registro (`ATIVO` ou `REVOGADO`). |
-| `data_consentimento` | `TIMESTAMP` | `NOT NULL` | — | `CURRENT_TIMESTAMP` | Data e hora (UTC) em que o titular concedeu o aceite. |
-| `data_revogacao` | `TIMESTAMP` | `NULL` | — | `NULL` | Data e hora (UTC) em que o titular revogou o consentimento (preenchido apenas quando `REVOGADO`). |
+| Coluna                 | Tipo SQL      | Nulo?      | Chave | Padrão              | Descrição e Regras                                                                                |
+| :--------------------- | :------------ | :--------- | :---- | :------------------ | :------------------------------------------------------------------------------------------------ |
+| `id`                   | `BIGINT`      | `NOT NULL` | `PK`  | Auto                | Identificador único do termo de consentimento.                                                    |
+| `usuario_id`           | `BIGINT`      | `NOT NULL` | `FK`  | —                   | Referência para `usuarios.id` do titular dos dados.                                               |
+| `versao_termo`         | `VARCHAR(20)` | `NOT NULL` | —     | —                   | Identificador da versão do termo aceito pelo titular (ex.: `"v1.0"`).                             |
+| `status_consentimento` | `VARCHAR(10)` | `NOT NULL` | —     | `'ATIVO'`           | Situação vigente deste registro (`ATIVO` ou `REVOGADO`).                                          |
+| `data_consentimento`   | `TIMESTAMP`   | `NOT NULL` | —     | `CURRENT_TIMESTAMP` | Data e hora (UTC) em que o titular concedeu o aceite.                                             |
+| `data_revogacao`       | `TIMESTAMP`   | `NULL`     | —     | `NULL`              | Data e hora (UTC) em que o titular revogou o consentimento (preenchido apenas quando `REVOGADO`). |
 
 ---
 
@@ -191,18 +192,18 @@ Registro histórico de concessões e revogações de consentimento LGPD para tra
 #### Tabela: `auditoria`
 Trilha de auditoria síncrona e transacional para operações críticas de negócio, segurança e acesso a dados pessoais (Decisão 10).
 
-| Coluna | Tipo SQL | Nulo? | Chave | Padrão | Descrição e Regras |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | `NOT NULL` | `PK` | Auto | Identificador único do evento auditado. |
-| `usuario_id` | `BIGINT` | `NULL` | `FK` | `NULL` | Referência para `usuarios.id` que disparou a ação. Nulo quando originado por rotina automática do sistema. |
-| `unidade_id` | `BIGINT` | `NULL` | `FK` | `NULL` | Referência para `unidades.id` associada à operação, permitindo filtro restrito por filial para o perfil `GERENTE`. |
-| `acao` | `VARCHAR(40)` | `NOT NULL` | — | — | Código da operação executada (ex.: `CRIACAO_PEDIDO`, `CANCELAMENTO_PEDIDO`, `MUDANCA_STATUS`, `MOVIMENTACAO_ESTOQUE`, `TENTATIVA_PAGAMENTO`, `ALTERACAO_CONSENTIMENTO`, `CONSULTA_FIDELIDADE_CLIENTE`). |
-| `entidade_afetada` | `VARCHAR(40)` | `NOT NULL` | — | — | Nome da entidade de domínio alvo da ação (ex.: `PEDIDO`, `ESTOQUE`, `PAGAMENTO`, `CONSENTIMENTO`, `FIDELIDADE`). |
-| `entidade_id` | `BIGINT` | `NULL` | — | `NULL` | Identificador numérico do registro específico afetado na entidade alvo. |
-| `canal` | `VARCHAR(10)` | `NULL` | — | `NULL` | Canal de origem da operação, quando vinculada a um pedido (`APP`, `TOTEM`, `BALCAO`, `PICKUP`, `WEB`). |
-| `detalhes` | `TEXT` | `NULL` | — | `NULL` | Resumo contextual da operação ou transição realizada (sem senhas, tokens ou dados sensíveis). *(Omitido no DER visual)*. |
-| `request_id` | `VARCHAR(40)` | `NULL` | — | `NULL` | Identificador único de correlação da requisição HTTP para rastreamento em logs (RNF-11). |
-| `criado_em` | `TIMESTAMP` | `NOT NULL` | — | `CURRENT_TIMESTAMP` | Data e hora (UTC) exata da gravação do evento. *(Omitido no DER visual)*. |
+| Coluna             | Tipo SQL      | Nulo?      | Chave | Padrão              | Descrição e Regras                                                                                                                                                                                      |
+| :----------------- | :------------ | :--------- | :---- | :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`               | `BIGINT`      | `NOT NULL` | `PK`  | Auto                | Identificador único do evento auditado.                                                                                                                                                                 |
+| `usuario_id`       | `BIGINT`      | `NULL`     | `FK`  | `NULL`              | Referência para `usuarios.id` que disparou a ação. Nulo quando originado por rotina automática do sistema.                                                                                              |
+| `unidade_id`       | `BIGINT`      | `NULL`     | `FK`  | `NULL`              | Referência para `unidades.id` associada à operação, permitindo filtro restrito por filial para o perfil `GERENTE`.                                                                                      |
+| `acao`             | `VARCHAR(40)` | `NOT NULL` | —     | —                   | Código da operação executada (ex.: `CRIACAO_PEDIDO`, `CANCELAMENTO_PEDIDO`, `MUDANCA_STATUS`, `MOVIMENTACAO_ESTOQUE`, `TENTATIVA_PAGAMENTO`, `ALTERACAO_CONSENTIMENTO`, `CONSULTA_FIDELIDADE_CLIENTE`). |
+| `entidade_afetada` | `VARCHAR(40)` | `NOT NULL` | —     | —                   | Nome da entidade de domínio alvo da ação (ex.: `PEDIDO`, `ESTOQUE`, `PAGAMENTO`, `CONSENTIMENTO`, `FIDELIDADE`).                                                                                        |
+| `entidade_id`      | `BIGINT`      | `NULL`     | —     | `NULL`              | Identificador numérico do registro específico afetado na entidade alvo.                                                                                                                                 |
+| `canal`            | `VARCHAR(10)` | `NULL`     | —     | `NULL`              | Canal de origem da operação, quando vinculada a um pedido (`APP`, `TOTEM`, `BALCAO`, `PICKUP`, `WEB`).                                                                                                  |
+| `detalhes`         | `TEXT`        | `NULL`     | —     | `NULL`              | Resumo contextual da operação ou transição realizada (sem senhas, tokens ou dados sensíveis). *(Omitido no DER visual)*.                                                                                |
+| `request_id`       | `VARCHAR(40)` | `NULL`     | —     | `NULL`              | Identificador único de correlação da requisição HTTP para rastreamento em logs (RNF-11).                                                                                                                |
+| `criado_em`        | `TIMESTAMP`   | `NOT NULL` | —     | `CURRENT_TIMESTAMP` | Data e hora (UTC) exata da gravação do evento. *(Omitido no DER visual)*.                                                                                                                               |
 
 ---
 
@@ -210,15 +211,15 @@ Trilha de auditoria síncrona e transacional para operações críticas de negó
 
 Os valores abaixo são padronizados em português (Decisão 14) e validados tanto na camada de aplicação quanto no banco de dados:
 
-| Domínio / Coluna | Valores Permitidos | Descrição |
-| :--- | :--- | :--- |
-| `usuarios.perfil` | `CLIENTE`, `ATENDENTE`, `COZINHA`, `GERENTE`, `ADMIN` | Perfis de autorização RBAC do sistema. |
-| `pedidos.canal_pedido` | `APP`, `TOTEM`, `BALCAO`, `PICKUP`, `WEB` | Canais de venda suportados pela operação multicanal (RN-01). |
-| `pedidos.status` | `AGUARDANDO_PAGAMENTO`, `PAGO`, `COZINHA`, `PRONTO`, `ENTREGUE`, `CANCELADO`, `PAGAMENTO_RECUSADO` | Estados do ciclo de vida do pedido (Decisão 2). |
-| `pagamentos.status_pagamento` | `PENDENTE`, `APROVADO`, `RECUSADO`, `FALHA` | Estados de processamento de uma tentativa junto ao gateway (Decisão 6). |
-| `movimentacoes_estoque.tipo` | `ENTRADA`, `SAIDA`, `BAIXA_PEDIDO`, `DEVOLUCAO_PEDIDO` | Tipos de movimentação física ou transacional de estoque. |
-| `fidelidade_movimentacoes.tipo` | `CREDITO`, `DEBITO` | Natureza do lançamento de pontos (`DEBITO` reservado para resgate futuro). |
-| `consentimentos.status_consentimento` | `ATIVO`, `REVOGADO` | Estado de vigência do termo de consentimento LGPD. |
+| Domínio / Coluna                      | Valores Permitidos                                                                                 | Descrição                                                                  |
+| :------------------------------------ | :------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
+| `usuarios.perfil`                     | `CLIENTE`, `ATENDENTE`, `COZINHA`, `GERENTE`, `ADMIN`                                              | Perfis de autorização RBAC do sistema.                                     |
+| `pedidos.canal_pedido`                | `APP`, `TOTEM`, `BALCAO`, `PICKUP`, `WEB`                                                          | Canais de venda suportados pela operação multicanal (RN-01).               |
+| `pedidos.status`                      | `AGUARDANDO_PAGAMENTO`, `PAGO`, `COZINHA`, `PRONTO`, `ENTREGUE`, `CANCELADO`, `PAGAMENTO_RECUSADO` | Estados do ciclo de vida do pedido (Decisão 2).                            |
+| `pagamentos.status_pagamento`         | `PENDENTE`, `APROVADO`, `RECUSADO`, `FALHA`                                                        | Estados de processamento de uma tentativa junto ao gateway (Decisão 6).    |
+| `movimentacoes_estoque.tipo`          | `ENTRADA`, `SAIDA`, `BAIXA_PEDIDO`, `DEVOLUCAO_PEDIDO`                                             | Tipos de movimentação física ou transacional de estoque.                   |
+| `fidelidade_movimentacoes.tipo`       | `CREDITO`, `DEBITO`                                                                                | Natureza do lançamento de pontos (`DEBITO` reservado para resgate futuro). |
+| `consentimentos.status_consentimento` | `ATIVO`, `REVOGADO`                                                                                | Estado de vigência do termo de consentimento LGPD.                         |
 
 ---
 
@@ -236,6 +237,7 @@ Os valores abaixo são padronizados em português (Decisão 14) e validados tant
   - `ck_movimentacoes_estoque_qtd`: `movimentacoes_estoque.quantidade > 0`
   - `ck_itens_pedido_quantidade`: `itens_pedido.quantidade > 0` (RN-02)
   - `ck_pedidos_desconto`: `pedidos.desconto >= 0`
+  - `ck_pagamentos_valor`: `pagamentos.valor >= 0`
   - `ck_fidelidades_saldo`: `fidelidades.saldo_pontos >= 0`
   - `ck_fidelidade_mov_pontos`: `fidelidade_movimentacoes.pontos > 0`
   - `ck_usuarios_unidade_perfil`: `(perfil IN ('ATENDENTE', 'COZINHA', 'GERENTE') AND unidade_id IS NOT NULL) OR (perfil IN ('CLIENTE', 'ADMIN') AND unidade_id IS NULL)` (Decisão 5)

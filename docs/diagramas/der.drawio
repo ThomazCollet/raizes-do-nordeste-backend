@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="Página-1" id="luFO47FSqAIkjzw6ZKWC">
-    <mxGraphModel dx="2366" dy="1028" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1050" math="0" shadow="0">
+    <mxGraphModel dx="1853" dy="1028" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1050" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -231,7 +231,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="XLxfSkX84yfyK9ZHUgpb-710" parent="1" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fontSize=14;fontColor=#FFFFFF;fillColor=#B85F0C;strokeColor=#B85F0C;strokeWidth=1.5;swimlaneFillColor=#FDF1E2;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;pagamentos&lt;/font&gt;" vertex="1">
-          <mxGeometry height="220" width="240" x="930" y="640" as="geometry" />
+          <mxGeometry height="250" width="240" x="930" y="640" as="geometry" />
         </mxCell>
         <mxCell id="XLxfSkX84yfyK9ZHUgpb-711" parent="XLxfSkX84yfyK9ZHUgpb-710" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" value="" vertex="1">
           <mxGeometry height="40" width="240" y="30" as="geometry" />
@@ -285,8 +285,21 @@
             <mxRectangle height="30" width="210" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="XLxfSkX84yfyK9ZHUgpb-723" parent="XLxfSkX84yfyK9ZHUgpb-710" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">
+        <mxCell id="XpE5KyDJShXeRaj7YLzj-1" parent="XLxfSkX84yfyK9ZHUgpb-710" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">
           <mxGeometry height="30" width="240" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="XpE5KyDJShXeRaj7YLzj-2" parent="XpE5KyDJShXeRaj7YLzj-1" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;editable=1;overflow=hidden;whiteSpace=wrap;html=1;" vertex="1">
+          <mxGeometry height="30" width="30" as="geometry">
+            <mxRectangle height="30" width="30" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="XpE5KyDJShXeRaj7YLzj-3" parent="XpE5KyDJShXeRaj7YLzj-1" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;" value="valor" vertex="1">
+          <mxGeometry height="30" width="210" x="30" as="geometry">
+            <mxRectangle height="30" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="XLxfSkX84yfyK9ZHUgpb-723" parent="XLxfSkX84yfyK9ZHUgpb-710" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">
+          <mxGeometry height="30" width="240" y="190" as="geometry" />
         </mxCell>
         <mxCell id="XLxfSkX84yfyK9ZHUgpb-724" parent="XLxfSkX84yfyK9ZHUgpb-723" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;editable=1;overflow=hidden;whiteSpace=wrap;html=1;" vertex="1">
           <mxGeometry height="30" width="30" as="geometry">
@@ -299,7 +312,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="XLxfSkX84yfyK9ZHUgpb-726" parent="XLxfSkX84yfyK9ZHUgpb-710" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">
-          <mxGeometry height="30" width="240" y="190" as="geometry" />
+          <mxGeometry height="30" width="240" y="220" as="geometry" />
         </mxCell>
         <mxCell id="XLxfSkX84yfyK9ZHUgpb-727" parent="XLxfSkX84yfyK9ZHUgpb-726" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;editable=1;overflow=hidden;whiteSpace=wrap;html=1;" vertex="1">
           <mxGeometry height="30" width="30" as="geometry">
@@ -1090,7 +1103,7 @@
         <mxCell id="zsMeYuNEkX2XKfbN08MZ-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#d6b656;strokeWidth=1;fillColor=#fff2cc;fontSize=11;fontColor=#1F2933;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=6;" value="&lt;b&gt;Valores dos enums&lt;/b&gt;&lt;br&gt;perfil: CLIENTE, ATENDENTE, COZINHA, GERENTE, ADMIN&lt;br&gt;canal_pedido: APP, TOTEM, BALCAO, PICKUP, WEB&lt;br&gt;status: AGUARDANDO_PAGAMENTO, PAGO, COZINHA, PRONTO, ENTREGUE, CANCELADO, PAGAMENTO_RECUSADO&lt;br&gt;status_pagamento: PENDENTE, APROVADO, RECUSADO, FALHA&lt;br&gt;status_consentimento: ATIVO, REVOGADO&lt;br&gt;tipo (estoque): ENTRADA, SAIDA, BAIXA_PEDIDO, DEVOLUCAO_PEDIDO&lt;br&gt;tipo (pontos): CREDITO, DEBITO" vertex="1">
           <mxGeometry height="220" width="280" x="1200" y="436" as="geometry" />
         </mxCell>
-        <mxCell id="zsMeYuNEkX2XKfbN08MZ-27" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fillColor=#EEF4FF;fontSize=11;fontColor=#1F2933;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=6;" value="&lt;b&gt;Restrições de Banco&lt;/b&gt;&lt;br&gt;• UNIQUE: usuarios.email; fidelidades.cliente_id; (unidade_id, produto_id) em estoque_unidades.&lt;br&gt;• CHECK: quantidade_disponivel &amp;gt;= 0; quantidade &amp;gt; 0 em itens_pedido e movimentacoes_estoque; saldo_pontos &amp;gt;= 0.&lt;br&gt;• Índice único parcial em pagamentos: no máximo 1 APROVADO por pedido.&lt;br&gt;• usuarios.unidade_id obrigatório para ATENDENTE, COZINHA e GERENTE.&lt;br&gt;• Padrões: pedidos.desconto = 0; DECIMAL(10,2); datas em UTC.&lt;br&gt;• Sem exclusão em cascata: registros são inativados.&lt;br&gt;• Colunas de data (criado_em, atualizado_em) omitidas do desenho; ver dicionário de dados." vertex="1">
+        <mxCell id="zsMeYuNEkX2XKfbN08MZ-27" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fillColor=#EEF4FF;fontSize=11;fontColor=#1F2933;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=6;" value="&lt;b&gt;Restrições de Banco&lt;/b&gt;&lt;br&gt;• UNIQUE: usuarios.email; fidelidades.cliente_id; (unidade_id, produto_id) em estoque_unidades.&lt;div&gt;•&amp;nbsp;&lt;code&gt;CHECK: pagamentos.valor &amp;gt;= 0&lt;/code&gt; (&lt;code&gt;ck_pagamentos_valor&lt;/code&gt;)&lt;br&gt;• CHECK: quantidade_disponivel &amp;gt;= 0; quantidade &amp;gt; 0 em itens_pedido e movimentacoes_estoque; saldo_pontos &amp;gt;= 0.&lt;br&gt;• Índice único parcial em pagamentos: no máximo 1 APROVADO por pedido.&lt;br&gt;• usuarios.unidade_id obrigatório para ATENDENTE, COZINHA e GERENTE.&lt;br&gt;• Padrões: pedidos.desconto = 0; DECIMAL(10,2); datas em UTC.&lt;br&gt;• Sem exclusão em cascata: registros são inativados.&lt;br&gt;• Colunas de data (criado_em, atualizado_em) omitidas do desenho; ver dicionário de dados.&lt;/div&gt;" vertex="1">
           <mxGeometry height="280" width="280" x="1200" y="675" as="geometry" />
         </mxCell>
         <mxCell id="zsMeYuNEkX2XKfbN08MZ-29" edge="1" parent="1" source="XLxfSkX84yfyK9ZHUgpb-638" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A626E;strokeWidth=1.5;startSize=10;endSize=10;startFill=0;endFill=0;jumpStyle=arc;jumpSize=8;startArrow=ERone;endArrow=ERzeroToMany;" target="XLxfSkX84yfyK9ZHUgpb-903" value="">

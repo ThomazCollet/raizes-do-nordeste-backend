@@ -4,7 +4,7 @@
 
 **Aluno:** Thomaz de Aquino Collet e Silva - RU: 5107245 
 
-**Última atualização:** 18/12/2026
+**Última atualização:** 19/12/2026
 
 ---
 
@@ -133,7 +133,7 @@ A recusa é uma negativa de negócio retornada pelo gateway, fazendo o pedido ir
 
 **Justificativa:** Escolhi permitir múltiplas tentativas removendo a restrição `UNIQUE` de `pedido_id` para dar resiliência ao sistema contra instabilidades do gateway externo, garantindo que uma falha de rede não inutilize o pedido do cliente, assumindo o custo de validar no código e via conflito de status (409) que um pedido já pago não seja cobrado duas vezes.
 
-**Impacto (tabela `pagamentos`, fluxo de recusa, testes T05/T10):** Remoção da constraint `UNIQUE` na chave estrangeira `pedido_id` da tabela `pagamentos`, criação de validação transacional que retorna 409 Conflict ao tentar pagar um pedido já `PAGO` ou `CANCELADO`, e cobertura nos cenários de teste de pagamento aprovado (T05), recusado (T10) e falha técnica.
+**Impacto (tabela `pagamentos`, fluxo de recusa, testes T05/T10):** Remoção da constraint `UNIQUE` na chave estrangeira `pedido_id` da tabela `pagamentos`, inclusão da coluna `valor` (`DECIMAL(10,2) NOT NULL`, `ck_pagamentos_valor`) para registrar o valor cobrado em cada tentativa, criação de validação transacional que retorna 409 Conflict ao tentar pagar um pedido já `PAGO` ou `CANCELADO`, e cobertura nos cenários de teste de pagamento aprovado (T05), recusado (T10) e falha técnica.
 
 ---
 
@@ -384,6 +384,7 @@ A recusa é uma negativa de negócio retornada pelo gateway, fazendo o pedido ir
 | `pedidos.expira_em`                        | Adição de campo de data/hora limite para expiração do pagamento pendente (30 minutos).                                                                                              | Decisão 3         |
 | `movimentacoes_estoque`                    | Criação de tabela para rastrear entradas e saídas de estoque vinculadas à criação, recusa ou cancelamento.                                                                          | Decisão 3         |
 | `pagamentos`                               | Renomeada (antiga pagamentos_mock), remoção da constraint `UNIQUE` em `pedido_id`, inclusão dos status `FALHA`/`PENDENTE` e índice único parcial (máximo um `APROVADO` por pedido). | Decisão 6         |
+| `pagamentos.valor`                         | Adição de coluna monetária (`DECIMAL(10,2) NOT NULL`, `>= 0`) para registrar o valor cobrado em cada tentativa de pagamento e alinhar ao DER/dicionário.                            | Decisão 6         |
 | `fidelidades` / `fidelidade_movimentacoes` | Criação de tabelas para controle de saldo de pontos e histórico de movimentação.                                                                                                    | Decisão 7         |
 | `consentimentos`                           | Criação de tabela dedicada ao controle de LGPD, termos e histórico de consentimento por usuário (removendo booleano direto).                                                        | Decisão 7         |
 | `auditoria`                                | Criação de tabela centralizada de logs com a inclusão da coluna `unidade_id` (FK anulável) para viabilizar o filtro restrito do gerente por unidade.                                | Decisão 10        |
@@ -399,6 +400,7 @@ A recusa é uma negativa de negócio retornada pelo gateway, fazendo o pedido ir
 - **P5 (Fidelidade e consentimento LGPD):** Resolvida — o crédito de pontos exige consentimento LGPD ativo (RN-11/RN-12), e a revogação congela o saldo atual até eventual novo consentimento (Decisão 7).
 - **P6 (Valores de `tipo` em movimentações):** Resolvida — `movimentacoes_estoque.tipo` usa `ENTRADA`, `SAIDA`, `BAIXA_PEDIDO` e `DEVOLUCAO_PEDIDO`, e `fidelidade_movimentacoes.tipo` usa `CREDITO` e `DEBITO`.
 - **P7 (`pedidos.valor_total` líquido):** Resolvida — `pedidos.valor_total` representa o valor líquido final após descontos (`soma(quantidade * preco_unitario) - desconto`, RN-05).
+- **`pagamentos.valor` (V5 × DER):** Resolvida — coluna `valor` (`DECIMAL(10,2) NOT NULL`, `ck_pagamentos_valor`) mantida na `V5__criar_pagamentos.sql` e incorporada ao `dicionario-de-dados.md` (Decisão 6).
 
 _Pendências em aberto (fase de contratos): **P3**, **P8** e **P9**._
 
