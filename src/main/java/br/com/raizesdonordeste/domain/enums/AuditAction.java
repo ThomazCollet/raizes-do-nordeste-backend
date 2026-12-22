@@ -1,0 +1,11 @@
+package br.com.raizesdonordeste.domain.enums;
+
+public enum AuditAction {
+    CRIACAO_PEDIDO,
+    CANCELAMENTO_PEDIDO,
+    MUDANCA_STATUS,
+    MOVIMENTACAO_ESTOQUE,
+    TENTATIVA_PAGAMENTO,
+    ALTERACAO_CONSENTIMENTO,
+    CONSULTA_FIDELIDADE_CLIENTE
+}
