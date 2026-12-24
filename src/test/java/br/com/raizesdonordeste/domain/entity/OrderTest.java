@@ -8,6 +8,9 @@ import br.com.raizesdonordeste.domain.exception.InvalidStatusTransitionException
 import br.com.raizesdonordeste.domain.exception.OperationNotAllowedException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -154,5 +157,156 @@ class OrderTest {
 
         order.expire(Instant.now());
         assertEquals(OrderStatus.CANCELADO, order.getStatus());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = UserRole.class, names = {"CLIENTE", "ATENDENTE", "GERENTE", "ADMIN"})
+    @DisplayName("Deve permitir cancelamento em AGUARDANDO_PAGAMENTO por CLIENTE, ATENDENTE, GERENTE e ADMIN")
+    void shouldAllowCancelInAguardandoPagamentoByAuthorizedRoles(UserRole role) {
+        User client = createClient();
+        Unit unit = createUnit();
+        Order order = Order.create(client, unit, OrderChannel.APP, null);
+
+        order.cancel(role);
+        assertEquals(OrderStatus.CANCELADO, order.getStatus());
+    }
+
+    @Test
+    @DisplayName("Deve rejeitar cancelamento em AGUARDANDO_PAGAMENTO por COZINHA")
+    void shouldRejectCancelInAguardandoPagamentoByCozinha() {
+        User client = createClient();
+        Unit unit = createUnit();
+        Order order = Order.create(client, unit, OrderChannel.APP, null);
+
+        assertThrows(OperationNotAllowedException.class, () -> order.cancel(UserRole.COZINHA));
+        assertEquals(OrderStatus.AGUARDANDO_PAGAMENTO, order.getStatus());
+    }
+
+    @Test
+    @DisplayName("Deve rejeitar cancelamento de pedido PAGO por CLIENTE e ATENDENTE")
+    void shouldRejectCancelWhenPaidByClienteAndAtendente() {
+        User client = createClient();
+        Unit unit = createUnit();
+
+        Order order1 = Order.create(client, unit, OrderChannel.APP, null);
+        order1.markAsPaid();
+        assertThrows(OperationNotAllowedException.class, () -> order1.cancel(UserRole.CLIENTE));
+        assertEquals(OrderStatus.PAGO, order1.getStatus());
+
+        Order order2 = Order.create(client, unit, OrderChannel.APP, null);
+        order2.markAsPaid();
+        assertThrows(OperationNotAllowedException.class, () -> order2.cancel(UserRole.ATENDENTE));
+        assertEquals(OrderStatus.PAGO, order2.getStatus());
+    }
+
+    @Test
+    @DisplayName("Deve permitir cancelamento de pedido PAGO por GERENTE e ADMIN")
+    void shouldAllowCancelWhenPaidByGerenteAndAdmin() {
+        User client = createClient();
+        Unit unit = createUnit();
+
+        Order order1 = Order.create(client, unit, OrderChannel.APP, null);
+        order1.markAsPaid();
+        order1.cancel(UserRole.GERENTE);
+        assertEquals(OrderStatus.CANCELADO, order1.getStatus());
+
+        Order order2 = Order.create(client, unit, OrderChannel.APP, null);
+        order2.markAsPaid();
+        order2.cancel(UserRole.ADMIN);
+        assertEquals(OrderStatus.CANCELADO, order2.getStatus());
+    }
+
+    @Test
+    @DisplayName("Deve permitir cancelamento em COZINHA por GERENTE e rejeitar por ATENDENTE")
+    void shouldAllowCancelInCozinhaByGerenteAndRejectByAtendente() {
+        User client = createClient();
+        Unit unit = createUnit();
+
+        Order order1 = Order.create(client, unit, OrderChannel.APP, null);
+        order1.markAsPaid();
+        order1.changeStatus(OrderStatus.COZINHA, UserRole.COZINHA);
+        order1.cancel(UserRole.GERENTE);
+        assertEquals(OrderStatus.CANCELADO, order1.getStatus());
+
+        Order order2 = Order.create(client, unit, OrderChannel.APP, null);
+        order2.markAsPaid();
+        order2.changeStatus(OrderStatus.COZINHA, UserRole.COZINHA);
+        assertThrows(OperationNotAllowedException.class, () -> order2.cancel(UserRole.ATENDENTE));
+        assertEquals(OrderStatus.COZINHA, order2.getStatus());
+    }
+
+    @Test
+    @DisplayName("Deve rejeitar cancelamento de pedido em estado final")
+    void shouldRejectCancelWhenAlreadyInFinalState() {
+        User client = createClient();
+        Unit unit = createUnit();
+        Order order = Order.create(client, unit, OrderChannel.APP, null);
+        order.cancel(UserRole.CLIENTE);
+
+        assertThrows(InvalidStatusTransitionException.class, () -> order.cancel(UserRole.ADMIN));
+    }
+
+    @Test
+    @DisplayName("Deve rejeitar cancelamento de pedido no estado PRONTO")
+    void shouldRejectCancelWhenStatusIsPronto() {
+        User client = createClient();
+        Unit unit = createUnit();
+        Order order = Order.create(client, unit, OrderChannel.APP, null);
+        order.markAsPaid();
+        order.changeStatus(OrderStatus.COZINHA, UserRole.COZINHA);
+        order.changeStatus(OrderStatus.PRONTO, UserRole.COZINHA);
+
+        assertThrows(InvalidStatusTransitionException.class, () -> order.cancel(UserRole.ADMIN));
+    }
+
+    @Test
+    @DisplayName("Deve rejeitar expiração de pedido antes do prazo")
+    void shouldRejectExpireBeforeExpirationTime() {
+        User client = createClient();
+        Unit unit = createUnit();
+        Instant future = Instant.now().plusSeconds(1800);
+        Order order = Order.create(client, unit, OrderChannel.APP, future);
+
+        Instant now = Instant.now();
+        assertFalse(order.isExpired(now));
+        assertThrows(BusinessRuleException.class, () -> order.expire(now));
+        assertEquals(OrderStatus.AGUARDANDO_PAGAMENTO, order.getStatus());
+    }
+
+    @Test
+    @DisplayName("Deve retornar false para isExpired em pedido já pago mesmo com prazo vencido")
+    void shouldReturnFalseForIsExpiredWhenPaid() {
+        User client = createClient();
+        Unit unit = createUnit();
+        Instant past = Instant.now().minusSeconds(10);
+        Order order = Order.create(client, unit, OrderChannel.APP, past);
+        order.markAsPaid();
+
+        assertFalse(order.isExpired(Instant.now()));
+    }
+
+    @Test
+    @DisplayName("Deve verificar isExpired exatamente no instante limite de expiração")
+    void shouldCheckIsExpiredAtBoundaryInstant() {
+        User client = createClient();
+        Unit unit = createUnit();
+        Instant fixedInstant = Instant.parse("2026-12-23T12:00:00Z");
+        Order order = Order.create(client, unit, OrderChannel.APP, fixedInstant);
+
+        assertTrue(order.isExpired(fixedInstant));
+        assertFalse(order.isExpired(fixedInstant.minusNanos(1)));
+    }
+
+    @Test
+    @DisplayName("Deve marcar pagamento recusado e rejeitar transição posterior para pago")
+    void shouldMarkPaymentRefusedAndRejectTransitionToPaid() {
+        User client = createClient();
+        Unit unit = createUnit();
+        Order order = Order.create(client, unit, OrderChannel.APP, null);
+
+        order.markPaymentRefused();
+        assertEquals(OrderStatus.PAGAMENTO_RECUSADO, order.getStatus());
+
+        assertThrows(InvalidStatusTransitionException.class, () -> order.markAsPaid());
     }
 }
