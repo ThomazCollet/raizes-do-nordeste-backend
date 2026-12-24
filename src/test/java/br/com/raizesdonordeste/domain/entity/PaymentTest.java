@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -40,13 +41,15 @@ class PaymentTest {
     void shouldApprovePendingPayment() {
         Order order = createOrder();
         Payment payment = Payment.start(order, "CARTAO_CREDITO", new BigDecimal("100.00"));
+        Instant processedAt = Instant.now();
 
-        payment.approve("TX12345", "{\"status\": \"APPROVED\"}");
+        payment.approve("TX12345", "{\"status\": \"APPROVED\"}", processedAt);
 
         assertEquals(PaymentStatus.APROVADO, payment.getStatus());
         assertEquals("TX12345", payment.getExternalTransactionId());
         assertEquals("{\"status\": \"APPROVED\"}", payment.getResponsePayload());
         assertNotNull(payment.getProcessedAt());
+        assertEquals(processedAt, payment.getProcessedAt());
     }
 
     @Test
@@ -54,8 +57,9 @@ class PaymentTest {
     void shouldRefusePendingPayment() {
         Order order = createOrder();
         Payment payment = Payment.start(order, "CARTAO_DEBITO", new BigDecimal("30.00"));
+        Instant processedAt = Instant.now();
 
-        payment.refuse("{\"status\": \"REFUSED\", \"reason\": \"insufficient_funds\"}");
+        payment.refuse("{\"status\": \"REFUSED\", \"reason\": \"insufficient_funds\"}", processedAt);
 
         assertEquals(PaymentStatus.RECUSADO, payment.getStatus());
         assertEquals("{\"status\": \"REFUSED\", \"reason\": \"insufficient_funds\"}", payment.getResponsePayload());
@@ -67,8 +71,9 @@ class PaymentTest {
     void shouldFailPendingPayment() {
         Order order = createOrder();
         Payment payment = Payment.start(order, "PIX", new BigDecimal("45.00"));
+        Instant processedAt = Instant.now();
 
-        payment.fail("Timeout gateway");
+        payment.fail("Timeout gateway", processedAt);
 
         assertEquals(PaymentStatus.FALHA, payment.getStatus());
         assertEquals("Timeout gateway", payment.getResponsePayload());
@@ -80,10 +85,11 @@ class PaymentTest {
     void shouldRejectStatusChangeOnNonPendingPayment() {
         Order order = createOrder();
         Payment payment = Payment.start(order, "PIX", new BigDecimal("50.00"));
-        payment.approve("TX123", "OK");
+        Instant processedAt = Instant.now();
+        payment.approve("TX123", "OK", processedAt);
 
-        assertThrows(BusinessRuleException.class, () -> payment.approve("TX456", "OK"));
-        assertThrows(BusinessRuleException.class, () -> payment.refuse("ERR"));
-        assertThrows(BusinessRuleException.class, () -> payment.fail("FAIL"));
+        assertThrows(BusinessRuleException.class, () -> payment.approve("TX456", "OK", processedAt));
+        assertThrows(BusinessRuleException.class, () -> payment.refuse("ERR", processedAt));
+        assertThrows(BusinessRuleException.class, () -> payment.fail("FAIL", processedAt));
     }
 }

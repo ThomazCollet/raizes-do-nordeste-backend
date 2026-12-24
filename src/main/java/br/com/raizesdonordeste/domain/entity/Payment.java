@@ -88,37 +88,49 @@ public class Payment {
      *
      * @param txId identificador externo da transação retornado pelo gateway
      * @param payload retorno bruto (JSON/texto) da operadora
+     * @param processedAt instante UTC do processamento, fornecido pelo Clock do serviço
      */
-    public void approve(String txId, String payload) {
+    public void approve(String txId, String payload, Instant processedAt) {
         validatePendingState("aprovar");
+        if (processedAt == null) {
+            throw new BusinessRuleException("O instante de processamento é obrigatório.");
+        }
         this.status = PaymentStatus.APROVADO;
         this.externalTransactionId = txId;
         this.responsePayload = payload;
-        this.processedAt = Instant.now();
+        this.processedAt = processedAt;
     }
 
     /**
      * Registra a recusa de negócio da tentativa de pagamento enviada pelo gateway.
      *
      * @param payload retorno bruto (JSON/texto) da operadora
+     * @param processedAt instante UTC do processamento, fornecido pelo Clock do serviço
      */
-    public void refuse(String payload) {
+    public void refuse(String payload, Instant processedAt) {
         validatePendingState("recusar");
+        if (processedAt == null) {
+            throw new BusinessRuleException("O instante de processamento é obrigatório.");
+        }
         this.status = PaymentStatus.RECUSADO;
         this.responsePayload = payload;
-        this.processedAt = Instant.now();
+        this.processedAt = processedAt;
     }
 
     /**
      * Registra falha técnica ou timeout na tentativa de processamento junto ao gateway.
      *
      * @param payload detalhes técnicos ou retorno bruto da falha
+     * @param processedAt instante UTC do processamento, fornecido pelo Clock do serviço
      */
-    public void fail(String payload) {
+    public void fail(String payload, Instant processedAt) {
         validatePendingState("registrar falha em");
+        if (processedAt == null) {
+            throw new BusinessRuleException("O instante de processamento é obrigatório.");
+        }
         this.status = PaymentStatus.FALHA;
         this.responsePayload = payload;
-        this.processedAt = Instant.now();
+        this.processedAt = processedAt;
     }
 
     private void validatePendingState(String action) {

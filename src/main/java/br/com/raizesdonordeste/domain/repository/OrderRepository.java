@@ -22,6 +22,6 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
     List<Long> findExpiredIds(@Param("status") OrderStatus status, @Param("now") Instant now);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("UPDATE Order o SET o.status = :to, o.updatedAt = :now WHERE o.id = :id AND o.status = :from")
-    int updateStatusIfCurrent(@Param("id") Long id, @Param("from") OrderStatus from, @Param("to") OrderStatus to, @Param("now") Instant now);
+    @Query("UPDATE Order o SET o.status = :toStatus, o.updatedAt = :now WHERE o.id = :id AND o.status = :fromStatus")
+    int updateStatusIfCurrent(@Param("id") Long id, @Param("fromStatus") OrderStatus fromStatus, @Param("toStatus") OrderStatus toStatus, @Param("now") Instant now);
 }

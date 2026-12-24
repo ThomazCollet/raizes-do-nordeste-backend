@@ -50,9 +50,9 @@ public class Product {
         Product product = new Product();
         product.name = name.trim();
         product.description = description != null ? description.trim() : null;
-        product.basePrice = basePrice;
+        product.basePrice = normalizePrice(basePrice);
         product.seasonal = seasonal;
-        product.seasonalDiscountPercent = seasonalDiscountPercent;
+        product.seasonalDiscountPercent = normalizePercent(seasonalDiscountPercent);
         product.active = true;
         return product;
     }
@@ -61,9 +61,9 @@ public class Product {
         validateProductData(name, basePrice, seasonalDiscountPercent);
         this.name = name.trim();
         this.description = description != null ? description.trim() : null;
-        this.basePrice = basePrice;
+        this.basePrice = normalizePrice(basePrice);
         this.seasonal = seasonal;
-        this.seasonalDiscountPercent = seasonalDiscountPercent;
+        this.seasonalDiscountPercent = normalizePercent(seasonalDiscountPercent);
     }
 
     /**
@@ -86,6 +86,14 @@ public class Product {
 
     public void deactivate() {
         this.active = false;
+    }
+
+    private static BigDecimal normalizePrice(BigDecimal price) {
+        return price.setScale(CURRENCY_SCALE, RoundingMode.HALF_UP);
+    }
+
+    private static BigDecimal normalizePercent(BigDecimal percent) {
+        return percent == null ? null : percent.setScale(CURRENCY_SCALE, RoundingMode.HALF_UP);
     }
 
     private static void validateProductData(String name, BigDecimal basePrice, BigDecimal seasonalDiscountPercent) {

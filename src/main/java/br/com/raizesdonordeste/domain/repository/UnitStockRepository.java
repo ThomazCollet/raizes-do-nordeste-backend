@@ -15,11 +15,21 @@ public interface UnitStockRepository extends JpaRepository<UnitStock, Long> {
 
     Optional<UnitStock> findByUnitIdAndProductId(Long unitId, Long productId);
 
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    /**
+     * Baixa atômica de estoque (UPDATE condicional). Retorna o número de linhas afetadas: 0 indica estoque insuficiente ou inativo.
+     * Atenção: este UPDATE em massa não atualiza entidades já carregadas no contexto de persistência.
+     * Não leia availableQuantity de uma UnitStock carregada antes desta chamada.
+     */
+    @Modifying(flushAutomatically = true)
     @Query("UPDATE UnitStock s SET s.availableQuantity = s.availableQuantity - :qty WHERE s.unit.id = :unitId AND s.product.id = :productId AND s.active = true AND s.availableQuantity >= :qty")
     int decreaseIfAvailable(@Param("unitId") Long unitId, @Param("productId") Long productId, @Param("qty") int qty);
 
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    /**
+     * Devolução atômica de estoque (UPDATE condicional). Retorna o número de linhas afetadas.
+     * Atenção: este UPDATE em massa não atualiza entidades já carregadas no contexto de persistência.
+     * Não leia availableQuantity de uma UnitStock carregada antes desta chamada.
+     */
+    @Modifying(flushAutomatically = true)
     @Query("UPDATE UnitStock s SET s.availableQuantity = s.availableQuantity + :qty WHERE s.unit.id = :unitId AND s.product.id = :productId")
     int increase(@Param("unitId") Long unitId, @Param("productId") Long productId, @Param("qty") int qty);
 
